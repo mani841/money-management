@@ -46,9 +46,18 @@ Free keys allow about 25 requests a day; responses are cached (price history 24 
 
 ⚠️ In a browser-only app the key is visible to anyone using the page. Fine for personal use — put a small server-side proxy in front before publishing the site.
 
+## Deployment (GitHub Pages)
+
+`.github/workflows/deploy.yml` tests, builds and deploys the app on every push to `main` (or manually from the **Actions** tab).
+
+One-time setup: in the repo go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
+
+The live site is `https://<user>.github.io/<repo>/`. No API key is included in the public build; visitors add their own free Alpha Vantage key in the app.
+
 ## Project structure
 
 ```
+.github/workflows/  GitHub Pages deployment
 src/
   App.tsx            layout: left sidebar + routes
   nav.ts             sidebar sections and pages (lazy-loaded)
