@@ -1,5 +1,9 @@
 # $10k → More — a money growth planner
 
+**Live site: https://mani841.github.io/money-management/**
+
+[![Deploy to GitHub Pages](https://github.com/mani841/money-management/actions/workflows/deploy.yml/badge.svg)](https://github.com/mani841/money-management/actions/workflows/deploy.yml)
+
 An educational web app that answers: **"I have $10,000. How can I grow it?"** It walks through protecting yourself first (emergency fund, high-interest debt), choosing an investment mix, projecting growth, testing ideas against real market history, tracking a portfolio, cutting taxes legally, and staying motivated.
 
 > **Not financial, tax, or legal advice.** Returns are assumptions, not guarantees. Past performance does not predict future results.
@@ -52,7 +56,7 @@ Free keys allow about 25 requests a day; responses are cached (price history 24 
 
 One-time setup: in the repo go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
 
-The live site is `https://<user>.github.io/<repo>/`. No API key is included in the public build; visitors add their own free Alpha Vantage key in the app.
+The live site is **https://mani841.github.io/money-management/**. No API key is included in the public build; visitors add their own free Alpha Vantage key in the app.
 
 ## Project structure
 
