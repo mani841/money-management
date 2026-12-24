@@ -123,3 +123,8 @@ This file, plus the README, was added and committed with the code.
   - one user's data is never loaded into another user's account;
   - a plan saved before accounts existed is only imported if the user says yes.
 - Login uses PKCE: the email-link code arrives in the query string, which doesn't clash with the app's `#/` routes.
+
+**Hooked up:**
+- The user created the Supabase project and ran `supabase/schema.sql`.
+- `.env.production` holds the project URL and the **publishable** key. Both are public by design. The secret key is never used in the app.
+- Checked with the publishable key and no signed-in user: reading, inserting and calling `delete_my_account` are all refused ("permission denied"). Email confirmation is on.
