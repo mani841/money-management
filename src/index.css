@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+body { @apply bg-slate-50 text-slate-800 antialiased; }
+
+/* "Save this page as PDF" uses the browser's print dialog: hide navigation, keep cards whole. */
+@media print {
+  @page { margin: 12mm; }
+  body { @apply bg-white; }
+  section { break-inside: avoid; }
+  input, select { border-color: transparent !important; }
+}
