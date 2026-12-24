@@ -12,19 +12,21 @@ const Register = lazy(() => import('./pages/auth/Register'))
 const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'))
 const UpdatePassword = lazy(() => import('./pages/auth/UpdatePassword'))
 const Account = lazy(() => import('./pages/auth/Account'))
+const Admin = lazy(() => import('./pages/auth/Admin'))
 
 const Spinner = ({ text = 'Loading…' }: { text?: string }) => <div className="py-20 text-center text-slate-400">{text}</div>
 
 const SYNC_TEXT = { idle: '', loading: 'Loading your data…', saving: 'Saving…', saved: '✓ Saved', error: '⚠ Not saved — reload the page' }
 
 function AccountFooter({ onNavigate }: { onNavigate: () => void }) {
-  const { session, sync, signOut } = useAuth()
+  const { session, sync, isAdmin, signOut } = useAuth()
   return (
     <div className="mb-3 rounded-lg bg-slate-50 p-3 text-xs">
       <div className="truncate font-medium text-slate-800" title={session?.user.email}>{session?.user.email}</div>
       <div className={`mt-0.5 ${sync === 'error' ? 'text-rose-600' : 'text-slate-500'}`}>{SYNC_TEXT[sync]}</div>
       <div className="mt-2 flex gap-3">
         <NavLink to="/account" onClick={onNavigate} className="font-medium text-blue-600 hover:underline">My account</NavLink>
+        {isAdmin && <NavLink to="/admin" onClick={onNavigate} className="font-medium text-blue-600 hover:underline">Admin</NavLink>}
         <button onClick={() => void signOut()} className="text-slate-600 hover:underline">Sign out</button>
       </div>
     </div>
@@ -117,6 +119,7 @@ function Layout() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/account" element={<Account />} />
+              <Route path="/admin" element={<Admin />} />
               <Route path="/auth/update-password" element={<UpdatePassword />} />
               {NAV.flatMap((g) => g.pages).map((p) => (
                 <Route key={p.path} path={p.path} element={<p.Component />} />

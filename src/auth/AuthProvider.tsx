@@ -35,9 +35,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [sync, setSync] = useState<SyncStatus>('idle')
   const [notice, setNotice] = useState<string | null>(null)
   const [importOffer, setImportOffer] = useState(false)
+  const [adminCheck, setAdminCheck] = useState<{ uid: string; admin: boolean } | null>(null)
   const ready = useRef(false) // true once the account's data is loaded; only then are changes saved
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const userId = session?.user.id ?? null
+  const isAdmin = !userId ? false : adminCheck?.uid === userId ? adminCheck.admin : null
 
   // --- session lifecycle ---------------------------------------------------
   useEffect(() => {
@@ -59,6 +61,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
     return () => sub.subscription.unsubscribe()
   }, [])
+
+  // --- admin check (the database decides; see supabase/admin.sql) ----------
+  useEffect(() => {
+    const client = supabase
+    if (!client || !userId) return
+    let cancelled = false
+    client.rpc('is_admin').then(({ data, error }) => {
+      // If admin.sql hasn't been run, the function doesn't exist: treat as "not an admin".
+      if (!cancelled) setAdminCheck({ uid: userId, admin: !error && data === true })
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [userId])
 
   // --- saving ----------------------------------------------------------------
   const save = useCallback(async (uid: string) => {
@@ -190,8 +206,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const value = useMemo<AuthState>(
-    () => ({ session, loading, sync, notice, clearNotice: () => setNotice(null), signOut, deleteAccount }),
-    [session, loading, sync, notice, signOut, deleteAccount],
+    () => ({ session, loading, sync, isAdmin, notice, clearNotice: () => setNotice(null), signOut, deleteAccount }),
+    [session, loading, sync, isAdmin, notice, signOut, deleteAccount],
   )
 
   return (

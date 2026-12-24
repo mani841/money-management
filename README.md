@@ -67,6 +67,17 @@ One-time setup:
 
 How data sync works: on login the app loads the user's saved plan; edits are saved automatically ~1.5 s after the last change. If this browser holds a plan from before accounts existed, the user is asked whether to import it. Signing out clears the plan from the browser so the next person on a shared computer can't see it.
 
+### Admin dashboard
+
+The Admin page shows sign-up totals, weekly sign-ups and the account list (email, joined, last login, last saved, confirmed). It can be exported as CSV. It shows **account activity only**: nothing on it can read anyone's plan.
+
+1. **SQL Editor** → run [`supabase/admin.sql`](supabase/admin.sql). It creates a private `admins` table and the `is_admin()`, `admin_stats()` and `admin_users()` functions, which refuse anyone who isn't an admin.
+2. Make yourself an admin by running this query in the **SQL Editor**, with the email you registered with. Don't commit your email to this repo.
+   ```sql
+   insert into public.admins (user_id) select id from auth.users where email = 'you@example.com' on conflict do nothing;
+   ```
+3. Reload the app. An **Admin** link appears under your email in the sidebar.
+
 ## Deployment (GitHub Pages)
 
 `.github/workflows/deploy.yml` tests, builds and deploys the app on every push to `main` (or manually from the **Actions** tab).
@@ -89,6 +100,7 @@ src/
   store/             Zustand store (cached in localStorage, synced to the user's account)
   auth/              Supabase auth provider, sign-in state and data sync
 supabase/schema.sql  database table, row-level security, delete-account function
+supabase/admin.sql   admin list + admin-only stats functions (no access to plans)
 tests/               Vitest unit tests for everything in lib/ and data rules
 docs/CONVERSATION.md how this project was planned and built
 ```

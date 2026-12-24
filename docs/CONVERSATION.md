@@ -128,3 +128,26 @@ This file, plus the README, was added and committed with the code.
 - The user created the Supabase project and ran `supabase/schema.sql`.
 - `.env.production` holds the project URL and the **publishable** key. Both are public by design. The secret key is never used in the app.
 - Checked with the publishable key and no signed-in user: reading, inserting and calling `delete_my_account` are all refused ("permission denied"). Email confirmation is on.
+
+## 10. Admin dashboard
+
+> "Shall we create the admin account to monitor or how many user register details?"
+
+| Question | Answer |
+|---|---|
+| How to monitor | An **in-app Admin page**, instead of using only the Supabase dashboard |
+| What the admin sees | **Totals plus the account list**: email, joined, last login, last saved, confirmed. **No financial details**, so the promise that "only you can read" your plan still holds |
+
+**Built:**
+- `supabase/admin.sql`:
+  - a private `admins` table that the app can't read or change;
+  - `is_admin()`;
+  - `admin_stats()` and `admin_users()`, which refuse anyone who isn't an admin. These run in the database, so no secret key is ever in the browser.
+- Admins are added by hand in the Supabase SQL Editor, so the owner's email never goes into the repo.
+- The Admin page shows:
+  - stat tiles: registered, confirmed, saved a plan, active in the last 7 and 30 days, logged in during the last 7 days;
+  - a chart of weekly sign-ups;
+  - a searchable account table;
+  - CSV download.
+  The Admin link only shows for admins.
+- The privacy note on the sign-up page now says the site owner can see each user's email and activity dates, but never their plan.

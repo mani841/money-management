@@ -7,6 +7,8 @@ export interface AuthState {
   session: Session | null
   loading: boolean
   sync: SyncStatus
+  /** Is the signed-in user an admin? null while still checking. The server enforces this too. */
+  isAdmin: boolean | null
   /** One-time message after returning from an email link (e.g. link expired). */
   notice: string | null
   clearNotice: () => void
