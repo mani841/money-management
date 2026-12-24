@@ -1,8 +1,35 @@
-import { Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { HashRouter, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { AuthProvider } from './auth/AuthProvider'
+import { useAuth } from './auth/context'
 import { Disclaimer } from './components/ui'
+import { supabaseConfigured } from './lib/supabase'
 import { NAV } from './nav'
 import Home from './pages/Home'
+
+const Login = lazy(() => import('./pages/auth/Login'))
+const Register = lazy(() => import('./pages/auth/Register'))
+const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'))
+const UpdatePassword = lazy(() => import('./pages/auth/UpdatePassword'))
+const Account = lazy(() => import('./pages/auth/Account'))
+
+const Spinner = ({ text = 'Loading…' }: { text?: string }) => <div className="py-20 text-center text-slate-400">{text}</div>
+
+const SYNC_TEXT = { idle: '', loading: 'Loading your data…', saving: 'Saving…', saved: '✓ Saved', error: '⚠ Not saved — reload the page' }
+
+function AccountFooter({ onNavigate }: { onNavigate: () => void }) {
+  const { session, sync, signOut } = useAuth()
+  return (
+    <div className="mb-3 rounded-lg bg-slate-50 p-3 text-xs">
+      <div className="truncate font-medium text-slate-800" title={session?.user.email}>{session?.user.email}</div>
+      <div className={`mt-0.5 ${sync === 'error' ? 'text-rose-600' : 'text-slate-500'}`}>{SYNC_TEXT[sync]}</div>
+      <div className="mt-2 flex gap-3">
+        <NavLink to="/account" onClick={onNavigate} className="font-medium text-blue-600 hover:underline">My account</NavLink>
+        <button onClick={() => void signOut()} className="text-slate-600 hover:underline">Sign out</button>
+      </div>
+    </div>
+  )
+}
 
 function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { pathname } = useLocation()
@@ -60,6 +87,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
           ))}
         </nav>
         <div className="border-t border-slate-200 p-3">
+          <AccountFooter onNavigate={onClose} />
           <button onClick={() => window.print()} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
             ⤓ Save this page as PDF
           </button>
@@ -85,9 +113,11 @@ function Layout() {
           <span className="font-bold text-blue-700">$10k → More</span>
         </header>
         <main className="mx-auto max-w-6xl px-4 py-6 lg:px-8">
-          <Suspense fallback={<div className="py-20 text-center text-slate-400">Loading…</div>}>
+          <Suspense fallback={<Spinner />}>
             <Routes>
               <Route path="/" element={<Home />} />
+              <Route path="/account" element={<Account />} />
+              <Route path="/auth/update-password" element={<UpdatePassword />} />
               {NAV.flatMap((g) => g.pages).map((p) => (
                 <Route key={p.path} path={p.path} element={<p.Component />} />
               ))}
@@ -101,10 +131,48 @@ function Layout() {
   )
 }
 
+function SignedOutRoutes() {
+  return (
+    <Suspense fallback={<Spinner />}>
+      <Routes>
+        <Route path="/auth/login" element={<Login />} />
+        <Route path="/auth/register" element={<Register />} />
+        <Route path="/auth/forgot" element={<ForgotPassword />} />
+        <Route path="*" element={<Navigate to="/auth/login" replace />} />
+      </Routes>
+    </Suspense>
+  )
+}
+
+function SetupNeeded() {
+  return (
+    <div className="mx-auto max-w-xl px-4 py-20 text-sm text-slate-700">
+      <h1 className="mb-3 text-2xl font-bold">Accounts are not configured</h1>
+      <p>
+        Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> (see README → “User accounts”) and restart the app.
+      </p>
+    </div>
+  )
+}
+
+/** Login is required: signed-out visitors only see the auth pages. */
+function Gate() {
+  const { session, loading, sync } = useAuth()
+  if (!supabaseConfigured) return <SetupNeeded />
+  if (loading) return <Spinner />
+  if (!session) return <SignedOutRoutes />
+  // Don't show anything until this user's own data has been loaded
+  // ('idle' = not started yet, or waiting for the import question to be answered).
+  if (sync === 'loading' || sync === 'idle') return <Spinner text="Loading your data…" />
+  return <Layout />
+}
+
 export default function App() {
   return (
     <HashRouter>
-      <Layout />
+      <AuthProvider>
+        <Gate />
+      </AuthProvider>
     </HashRouter>
   )
 }

@@ -93,3 +93,33 @@ The plan was approved at this point, and building began.
 > pls add the MD file this conversion and commit."
 
 This file, plus the README, was added and committed with the code.
+
+## 8. GitHub Pages
+
+> "deploy it to GitHub Pages"
+
+- A GitHub Actions workflow tests, builds and deploys the app on every push to `main`.
+- The build uses relative asset paths so it works under `/money-management/`.
+- The repo had to be made public, because the free GitHub plan only hosts Pages sites from public repos.
+- Pages also had to be enabled (Source: GitHub Actions).
+- The live site is https://mani841.github.io/money-management/
+
+## 9. User accounts
+
+> "shall we create the register page and user login details - so that each of them record the data and monitor?"
+
+| Question | Answer |
+|---|---|
+| Backend | **Supabase** (auth + Postgres, free tier; works with a static GitHub Pages site) |
+| Sign-in | **Email + password** (with email confirmation and password reset). Guest mode wasn't chosen, so **login is required**. |
+
+**Built:**
+- Register, Log in, Forgot password and Change password pages, plus **My account** (export data as JSON, sign out, delete account).
+- Each user's whole plan is stored as one JSON row in `user_data`. Row-level security means a user can only ever touch their own row, and there's a size limit on the row.
+- Edits auto-save to the account about 1.5 s after the last change. The sidebar shows the save status.
+- **Shared-computer safety:**
+  - local data is tagged with its owner;
+  - signing out wipes it;
+  - one user's data is never loaded into another user's account;
+  - a plan saved before accounts existed is only imported if the user says yes.
+- Login uses PKCE: the email-link code arrives in the query string, which doesn't clash with the app's `#/` routes.

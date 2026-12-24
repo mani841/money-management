@@ -26,7 +26,7 @@ US-focused (USD, US accounts and 2026 federal tax figures).
 
 Exports: CSV downloads (simulator table, goals, holdings, net worth) and **Save this page as PDF** (browser print, sidebar hidden).
 
-All data you enter stays in your browser (localStorage). There is no backend.
+**Login is required.** Each person registers with email + password; their plan is saved to their own account (Supabase) and syncs across devices. Row-level security means a user can only ever read or change their own data. Users can download or delete all their data from **My account**.
 
 ## Getting started
 
@@ -50,6 +50,23 @@ Free keys allow about 25 requests a day; responses are cached (price history 24 
 
 ⚠️ In a browser-only app the key is visible to anyone using the page. Fine for personal use — put a small server-side proxy in front before publishing the site.
 
+## User accounts (Supabase)
+
+Accounts use [Supabase](https://supabase.com) (free tier) for sign-up, login, password reset and a Postgres table holding each user's plan.
+
+One-time setup:
+
+1. Create a Supabase project.
+2. **SQL Editor** → run [`supabase/schema.sql`](supabase/schema.sql). It creates the `user_data` table, row-level security policies (users only see their own row), and a `delete_my_account()` function.
+3. **Authentication → URL Configuration**
+   - Site URL: `https://mani841.github.io/money-management/`
+   - Redirect URLs: `https://mani841.github.io/money-management/**` and `http://localhost:5173/**`
+4. **Authentication → Sign In / Providers → Email**: keep *Confirm email* on; set minimum password length to 8.
+5. **Project Settings → API Keys**: copy the **Project URL** and the **publishable key** (or legacy *anon* key) into `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (`.env` for local dev, `.env.production` for the deployed build). These two values are public by design. **Never** put the *secret* / *service_role* key in this app.
+6. Supabase's built-in email sender is rate-limited and meant for testing. Before inviting real users, set up custom SMTP under **Authentication → Emails → SMTP Settings**.
+
+How data sync works: on login the app loads the user's saved plan; edits are saved automatically ~1.5 s after the last change. If this browser holds a plan from before accounts existed, the user is asked whether to import it. Signing out clears the plan from the browser so the next person on a shared computer can't see it.
+
 ## Deployment (GitHub Pages)
 
 `.github/workflows/deploy.yml` tests, builds and deploys the app on every push to `main` (or manually from the **Actions** tab).
@@ -69,7 +86,9 @@ src/
   components/        UI pieces (cards, Term tooltip, Monte Carlo card, …)
   lib/               pure logic — finance, debt, tax, cash flow, backtest, Monte Carlo, rebalance, harvest, market API
   data/              instruments, allocations, 2026 tax tables, tax tips, techniques, stories, personas, glossary
-  store/             Zustand store persisted to localStorage
+  store/             Zustand store (cached in localStorage, synced to the user's account)
+  auth/              Supabase auth provider, sign-in state and data sync
+supabase/schema.sql  database table, row-level security, delete-account function
 tests/               Vitest unit tests for everything in lib/ and data rules
 docs/CONVERSATION.md how this project was planned and built
 ```
